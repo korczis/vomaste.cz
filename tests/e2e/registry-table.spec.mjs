@@ -16,22 +16,23 @@ import { test, expect } from "./fixtures.mjs";
 const REGISTRY = "/dossiers/andrej-babis/claims/?view=table";
 
 test.describe("registr tvrzení", () => {
-  test("bez JavaScriptu zůstane čitelná plná tabulka a žádné mrtvé tlačítko", async ({ browser }) => {
-    // Progresivní vylepšení je slib, ne přání: bez skriptu musí stránka
-    // dál nést všechna data a nesmí nabízet ovládací prvek, který nic
-    // neudělá. Právě tuhle vadu měla jedna ze dvou sloučených implementací.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto(REGISTRY);
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
 
-    const rows = page.locator("#claims-registry-table tbody tr");
-    await expect(rows).toHaveCount(await rows.count());
-    expect(await rows.count()).toBeGreaterThan(10);
+    test("bez JavaScriptu zůstane čitelná plná tabulka a žádné mrtvé tlačítko", async ({ page }) => {
+      // Progresivní vylepšení je slib, ne přání: bez skriptu musí stránka
+      // dál nést všechna data a nesmí nabízet ovládací prvek, který nic
+      // neudělá. Právě tuhle vadu měla jedna ze dvou sloučených implementací.
+      await page.goto(REGISTRY);
 
-    // Hlavičky jsou bez JS prostý text; tlačítka dodá až komponenta.
-    await expect(page.locator("#claims-registry-table thead button")).toHaveCount(0);
-    await expect(page.locator("#claims-registry-table thead th[aria-sort]")).toHaveCount(0);
-    await context.close();
+      const rows = page.locator("#claims-registry-table tbody tr");
+      await expect(rows).toHaveCount(await rows.count());
+      expect(await rows.count()).toBeGreaterThan(10);
+
+      // Hlavičky jsou bez JS prostý text; tlačítka dodá až komponenta.
+      await expect(page.locator("#claims-registry-table thead button")).toHaveCount(0);
+      await expect(page.locator("#claims-registry-table thead th[aria-sort]")).toHaveCount(0);
+    });
   });
 
   test("hlavičky se povýší na tlačítka a řadí", async ({ page }) => {
@@ -171,14 +172,15 @@ test.describe("inspektor záznamu", () => {
     expect(focused).toBe("CLM-03");
   });
 
-  test("bez JavaScriptu vede odkaz na kanonickou stránku", async ({ browser }) => {
-    // Progresivní vylepšení: bez skriptu se panel nevykreslí a odkaz musí
-    // fungovat jako odkaz, ne jako mrtvý ovládací prvek.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto(REG);
-    await page.locator("#claims-registry-table tbody a[href*='clm-01']").first().click();
-    await expect(page).toHaveURL(/\/claims\/clm-01\//);
-    await context.close();
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("bez JavaScriptu vede odkaz na kanonickou stránku", async ({ page }) => {
+      // Progresivní vylepšení: bez skriptu se panel nevykreslí a odkaz musí
+      // fungovat jako odkaz, ne jako mrtvý ovládací prvek.
+      await page.goto(REG);
+      await page.locator("#claims-registry-table tbody a[href*='clm-01']").first().click();
+      await expect(page).toHaveURL(/\/claims\/clm-01\//);
+    });
   });
 });

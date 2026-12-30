@@ -50,6 +50,14 @@ patří mezi ruční rešeršní nástroje.
 E2E (`npm run test:e2e`, Playwright) není součástí `npm run build`.
 Spouští se cíleně.
 
+E2E čte **právě sestavený web, ne produkci**. HTML odkazuje absolutně na
+`https://vomaste.cz`, takže přesměrování drží fixture v
+`tests/e2e/fixtures.mjs` a prohlížeč produkční doménu vůbec nepřeloží.
+Spec proto nezakládá vlastní kontext: bez skriptu se testuje přes
+`test.use({ javaScriptEnabled: false })` a zachycený požadavek se předává
+dál přes `route.fallback()`, ne `route.continue()`. Hlídá to
+`tests/e2e/local-origin.spec.mjs`.
+
 ## Golden snapshoty
 
 Generované snapshoty (`test:update-golden`, discovery log, reporty) se

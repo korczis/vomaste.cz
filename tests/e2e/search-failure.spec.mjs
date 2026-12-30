@@ -41,7 +41,7 @@ test.describe("selhání rejstříku hledání", () => {
     let selhat = true;
     await page.route("**/search-index.json*", (route) => {
       if (selhat) { selhat = false; return route.abort(); }
-      return route.continue();
+      return route.fallback();
     });
     await page.goto("/");
     const input = page.locator("#global-search-input");

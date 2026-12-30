@@ -19,6 +19,7 @@
 // jako oddělený krok po buildu.
 
 import { defineConfig, devices } from "@playwright/test";
+import { NO_PRODUCTION_ARGS } from "./tests/e2e/local-origin.mjs";
 
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 
@@ -50,6 +51,7 @@ export default defineConfig({
 
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    launchOptions: { args: NO_PRODUCTION_ARGS },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

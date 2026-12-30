@@ -45,17 +45,15 @@ for (const item of collapsed) {
     await expect(sidebar.locator(`[data-nav-collapsed-link="${item.id}"]`)).toHaveCount(1);
   });
 
-  test(`${item.id}: bez JavaScriptu platí totéž pravidlo`, async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
-    try {
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test(`${item.id}: bez JavaScriptu platí totéž pravidlo`, async ({ page }) => {
       await page.goto("/koncepty/");
       const noscript = page.getByRole("navigation", { name: "Hlavní navigace (bez JavaScriptu)" });
       await expect(noscript.getByRole("link", { name: item.collapsedLabel })).toHaveCount(1);
       if (other) await expect(noscript.locator(`a[href$="${urlOf(other.path)}"]`)).toHaveCount(0);
-    } finally {
-      await ctx.close();
-    }
+    });
   });
 }
 

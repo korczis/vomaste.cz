@@ -123,12 +123,13 @@ test.describe("graph workbench — /map/", () => {
     await expect(page.locator('[data-graph-layer="curated"][aria-pressed="true"]')).toBeVisible();
   });
 
-  test("bez JavaScriptu zůstane graf mimo, ale textový registr a katalog dossierů fungují", async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("/map/");
-    await expect(page.locator("text=Textová alternativa")).toBeVisible();
-    await context.close();
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("bez JavaScriptu zůstane graf mimo, ale textový registr a katalog dossierů fungují", async ({ page }) => {
+      await page.goto("/map/");
+      await expect(page.locator("text=Textová alternativa")).toBeVisible();
+    });
   });
 
   test("WebGL unavailable shows an explanatory fallback, not a blank canvas", async ({ page }) => {

@@ -87,16 +87,17 @@ test.describe("adresář dossierů", () => {
     await expect(page.locator('#dossier-directory [data-view="grid"]')).toBeHidden();
   });
 
-  test("bez JavaScriptu zůstane výchozí projekce plně použitelná", async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto(DIR);
-    const rows = page.locator('#dossier-directory [data-view="table"] tbody tr');
-    expect(await rows.count()).toBeGreaterThan(10);
-    // Odkazy musí být skutečné href, ne JS navigace.
-    const href = await rows.first().locator("a").first().getAttribute("href");
-    expect(href).toMatch(/^\/dossiers\/|^https?:\/\//);
-    await context.close();
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("bez JavaScriptu zůstane výchozí projekce plně použitelná", async ({ page }) => {
+      await page.goto(DIR);
+      const rows = page.locator('#dossier-directory [data-view="table"] tbody tr');
+      expect(await rows.count()).toBeGreaterThan(10);
+      // Odkazy musí být skutečné href, ne JS navigace.
+      const href = await rows.first().locator("a").first().getAttribute("href");
+      expect(href).toMatch(/^\/dossiers\/|^https?:\/\//);
+    });
   });
 
   test("každý dossier nabízí odkazy na své registry", async ({ page }) => {
@@ -209,18 +210,19 @@ test.describe("výchozí řazení", () => {
     expect(titles.slice(0, 8)).toEqual(seřazené.slice(0, 8));
   });
 
-  test("abecední pořadí platí i bez JavaScriptu", async ({ browser }) => {
-    // Řadí se při buildu, ne v prohlížeči — jinak by čtenář bez skriptu
-    // dostal pořadí podle registru.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("/dossiers/");
-    const first = await page
-      .locator('#dossier-directory [data-view="table"] tbody tr th a')
-      .allInnerTexts();
-    const seřazené = [...first].sort((a, b) => a.localeCompare(b, "cs"));
-    expect(first.slice(0, 6)).toEqual(seřazené.slice(0, 6));
-    await context.close();
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("abecední pořadí platí i bez JavaScriptu", async ({ page }) => {
+      // Řadí se při buildu, ne v prohlížeči — jinak by čtenář bez skriptu
+      // dostal pořadí podle registru.
+      await page.goto("/dossiers/");
+      const first = await page
+        .locator('#dossier-directory [data-view="table"] tbody tr th a')
+        .allInnerTexts();
+      const seřazené = [...first].sort((a, b) => a.localeCompare(b, "cs"));
+      expect(first.slice(0, 6)).toEqual(seřazené.slice(0, 6));
+    });
   });
 
   test("zrušení řazení vrátí abecední pořadí", async ({ page }) => {
