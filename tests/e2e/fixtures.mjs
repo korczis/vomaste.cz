@@ -20,8 +20,7 @@
 // Takhle se testuje přesně ten HTML, který půjde na GitHub Pages.
 
 import { test as base, expect } from "@playwright/test";
-
-const PROD_ORIGIN = "https://vomaste.cz";
+import { PROD_ORIGIN } from "./local-origin.mjs";
 
 // Přeposlání na lokální http-server (jeden proces) se pod plnou paralelní
 // zátěží občas utne na transportu: 2026-11-08 jeden test z 410 spadl na
@@ -43,8 +42,10 @@ export async function localGet(request, url, attempts = 3) {
 }
 
 export const test = base.extend({
-  page: async ({ page, baseURL, request }, use) => {
-    await page.route(`${PROD_ORIGIN}/**`, async (route) => {
+  // Na kontextu, ne na stránce: platí i pro nově otevřená okna a pro
+  // `javaScriptEnabled: false`, a `route.fallback()` z testu sem propadne.
+  context: async ({ context, baseURL, request }, use) => {
+    await context.route(`${PROD_ORIGIN}/**`, async (route) => {
       const url = new URL(route.request().url());
       // Nejde použít route.continue({url}) — Playwright zakazuje změnu
       // protokolu (https -> http) a selže. Obsah se proto stáhne z
@@ -57,11 +58,11 @@ export const test = base.extend({
         body: await res.body(),
       });
     });
-    await use(page);
+    await use(context);
     // Bez tohohle se kontext požadavků ruší dřív, než doběhnou zachycené
     // requesty, a test spadne na „Request context disposed" — což vypadá
     // jako vada produktu, ale je to závod v úklidu fixture.
-    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   },
 });
 

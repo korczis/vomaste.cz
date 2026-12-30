@@ -78,16 +78,14 @@ test("nenačtený rejstřík se hlásí jako porucha, ne jako prázdný výslede
   await expect(page.locator('[data-search-state="none"]')).toBeHidden();
 });
 
-test("bez JavaScriptu stránka řekne proč a nabídne rozcestníky", async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
-  const page = await ctx.newPage();
-  try {
+test.describe("bez skriptu", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("bez JavaScriptu stránka řekne proč a nabídne rozcestníky", async ({ page }) => {
     await page.goto("/hledat/?q=cokoli");
     // Textový engine Playwrightu do <noscript> nevidí ani bez JS, proto CSS.
     await expect(page.locator("#main noscript p")).toContainText("potřebuje JavaScript");
     await expect(page.locator('#main noscript a[href$="/dossiers/"]')).toHaveCount(1);
     await expect(page.locator('[data-search-state="none"]')).toBeHidden();
-  } finally {
-    await ctx.close();
-  }
+  });
 });

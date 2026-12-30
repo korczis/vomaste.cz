@@ -153,14 +153,15 @@ test.describe("globální mapa", () => {
     expect(box?.height ?? 0).toBeGreaterThan(100);
   });
 
-  test("bez JavaScriptu zůstane čitelný seznam vztahů", async ({ browser }) => {
-    // Mapa je progresivní vylepšení: data musí být dostupná i bez
-    // rendereru, jinak by graf byl jediná cesta k obsahu.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("/map/");
-    const items = await page.locator("li").count();
-    expect(items).toBeGreaterThan(10);
-    await context.close();
+  test.describe("bez skriptu", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("bez JavaScriptu zůstane čitelný seznam vztahů", async ({ page }) => {
+      // Mapa je progresivní vylepšení: data musí být dostupná i bez
+      // rendereru, jinak by graf byl jediná cesta k obsahu.
+      await page.goto("/map/");
+      const items = await page.locator("li").count();
+      expect(items).toBeGreaterThan(10);
+    });
   });
 });
